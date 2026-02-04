@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Яков — Ювелир</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            background: #0a0a0a;
+            color: #e5e5e5;
+            line-height: 1.6;
+        }
+
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #1a1a1a 0%, #0a0a0a 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 50% 50%, rgba(218, 165, 32, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        h1 {
+            font-size: clamp(48px, 12vw, 96px);
+            font-weight: 300;
+            letter-spacing: 8px;
+            margin-bottom: 16px;
+            color: #daa520;
+            text-transform: uppercase;
+        }
+
+        .tagline {
+            font-size: clamp(16px, 4vw, 24px);
+            font-weight: 300;
+            letter-spacing: 4px;
+            color: #999;
+            margin-bottom: 60px;
+            text-transform: uppercase;
+        }
+
+        .scroll-hint {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            letter-spacing: 2px;
+            color: #666;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-10px); }
+        }
+
+        .gallery {
+            padding: 80px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: clamp(32px, 6vw, 48px);
+            font-weight: 300;
+            letter-spacing: 4px;
+            text-align: center;
+            margin-bottom: 60px;
+            color: #daa520;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 40px;
+        }
+
+        .work-item {
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+            border-radius: 4px;
+            background: #1a1a1a;
+            transition: transform 0.3s ease;
+        }
+
+        .work-item:hover {
+            transform: translateY(-8px);
+        }
+
+        .work-image {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            display: block;
+        }
+
+        .work-info {
+            padding: 24px;
+        }
+
+        .work-title {
+            font-size: 16px;
+            font-weight: 400;
+            margin-bottom: 8px;
+            color: #e5e5e5;
+            line-height: 1.4;
+        }
+
+        .work-details {
+            font-size: 13px;
+            color: #999;
+            margin-bottom: 16px;
+        }
+
+        .work-price {
+            font-size: 14px;
+            color: #daa520;
+            font-weight: 600;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.95);
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 60px 20px 20px;
+        }
+
+        .modal.active {
+            display: block;
+        }
+
+        .modal-close {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            background: transparent;
+            border: 1px solid #daa520;
+            color: #daa520;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 1001;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .modal-content {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #1a1a1a;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .modal-gallery {
+            width: 100%;
+            overflow-x: auto;
+            display: flex;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+            background: #000;
+        }
+
+        .modal-gallery::-webkit-scrollbar {
+            display: none;
+        }
+
+        .modal-gallery img {
+            width: 100%;
+            flex-shrink: 0;
+            scroll-snap-align: start;
+            aspect-ratio: 1;
+            object-fit: cover;
+        }
+
+        .modal-info {
+            padding: 40px;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 400;
+            margin-bottom: 24px;
+            color: #daa520;
+        }
+
+        .specs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .spec-item {
+            padding: 16px;
+            background: #0a0a0a;
+            border-radius: 4px;
+        }
+
+        .spec-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .spec-value {
+            font-size: 14px;
+            color: #e5e5e5;
+        }
+
+        .about {
+            padding: 120px 20px;
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .about p {
+            font-size: 18px;
+            line-height: 1.8;
+            color: #999;
+            margin-bottom: 24px;
+        }
+
+        .footer {
+            padding: 60px 20px;
+            text-align: center;
+            border-top: 1px solid #2a2a2a;
+        }
+
+        .footer-title {
+            font-size: 14px;
+            letter-spacing: 2px;
+            color: #666;
+            margin-bottom: 16px;
+        }
+
+        .signature {
+            font-size: 32px;
+            font-family: 'Georgia', serif;
+            font-style: italic;
+            color: #daa520;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 16px;
+            }
+
+            .work-info {
+                padding: 16px;
+            }
+
+            .modal-info {
+                padding: 24px;
+            }
+
+            .specs-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hero">
+        <div class="hero-content">
+            <h1>ЯКОВ</h1>
+            <div class="tagline">Ювелир</div>
+        </div>
+        <div class="scroll-hint">↓ ПОРТФОЛИО</div>
+    </div>
+
+    <div class="gallery">
+        <h2 class="section-title">МОИ РАБОТЫ</h2>
+        <div class="grid" id="works"></div>
+    </div>
+
+    <div class="about">
+        <h2 class="section-title">О МАСТЕРЕ</h2>
+        <p>Каждое изделие — это уникальная история, воплощённая в металле и камне.</p>
+        <p>Работаю с драгоценными металлами и натуральными камнями высшего качества.</p>
+        <p>Индивидуальный подход к каждому заказу.</p>
+    </div>
+
+    <div class="footer">
+        <div class="footer-title">ЮВЕЛИРНАЯ МАСТЕРСКАЯ</div>
+        <div class="signature">Яков</div>
+    </div>
+
+    <div class="modal" id="modal">
+        <button class="modal-close" onclick="closeModal()">×</button>
+        <div class="modal-content" id="modalContent"></div>
+    </div>
+
+    <script>
+        let works = [];
+
+        fetch('data.json')
+            .then(r => r.json())
+            .then(data => {
+                // Берём топ работы (с ценой > 200000 или интересные огранки)
+                works = data
+                    .filter(w => w.price && parseInt(w.price) > 150000)
+                    .slice(0, 30);
+                
+                renderWorks();
+            });
+
+        function renderWorks() {
+            const container = document.getElementById('works');
+            container.innerHTML = works.map((work, i) => {
+                const img = work.localImages && work.localImages[0] ? `images/${work.localImages[0]}` : work.image;
+                const price = work.price ? Number(work.price).toLocaleString('ru-RU') : '';
+                
+                return `
+                    <div class="work-item" onclick="showWork(${i})">
+                        <img class="work-image" src="${img}" alt="${work.title}" loading="lazy">
+                        <div class="work-info">
+                            <div class="work-title">${work.title}</div>
+                            ${work.carat ? `<div class="work-details">${work.carat} карат</div>` : ''}
+                            ${price ? `<div class="work-price">${price} ₽</div>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function showWork(index) {
+            const work = works[index];
+            const modal = document.getElementById('modal');
+            const content = document.getElementById('modalContent');
+
+            // Галерея
+            let gallery = '';
+            if (work.localImages && work.localImages.length > 0) {
+                gallery = work.localImages.map(img => `<img src="images/${img}" alt="${work.title}">`).join('');
+            } else if (work.image) {
+                gallery = `<img src="${work.image}" alt="${work.title}">`;
+            }
+
+            // Характеристики
+            let specs = '';
+            if (work.specs) {
+                specs = Object.entries(work.specs).map(([key, val]) => `
+                    <div class="spec-item">
+                        <div class="spec-label">${key}</div>
+                        <div class="spec-value">${val}</div>
+                    </div>
+                `).join('');
+            }
+
+            const price = work.price ? Number(work.price).toLocaleString('ru-RU') : '';
+
+            content.innerHTML = `
+                <div class="modal-gallery">${gallery}</div>
+                <div class="modal-info">
+                    <div class="modal-title">${work.title}</div>
+                    ${work.carat ? `<p style="color: #999; margin-bottom: 24px;">${work.carat} карат</p>` : ''}
+                    ${specs ? `<div class="specs-grid">${specs}</div>` : ''}
+                    ${price ? `<div style="font-size: 28px; color: #daa520; font-weight: 600;">${price} ₽</div>` : ''}
+                </div>
+            `;
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+    </script>
+</body>
+</html>
